@@ -11,3 +11,4 @@
 /.deploy-images
 .DS_Store
 /ignoreMDfiles/
+/mdErrorFiles/

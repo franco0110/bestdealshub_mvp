@@ -62,6 +62,8 @@ if [[ "${LOCAL_UID:-}" =~ ^[0-9]+$ && "${LOCAL_GID:-}" =~ ^[0-9]+$ ]]; then
     find "${APP_DIR}" -mindepth 1 -maxdepth 1 \
         ! -name vendor ! -name node_modules \
         -exec chown -R "${LOCAL_UID}:${LOCAL_GID}" {} +
+    chown "${LOCAL_UID}:www-data" "${APP_DIR}/.env"
+    chmod 640 "${APP_DIR}/.env"
     chown -R "${LOCAL_UID}:www-data" "${APP_DIR}/storage" "${APP_DIR}/bootstrap/cache"
     chmod -R g+rwX "${APP_DIR}/storage" "${APP_DIR}/bootstrap/cache"
 fi

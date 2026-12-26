@@ -22,16 +22,16 @@ Docker Desktop context configured on your machine.
 
 ## First-time setup
 
-Copy the Compose example and set a non-empty local database password. Choose a
-unique `COMPOSE_PROJECT_NAME` and host ports if running multiple checkouts.
-The root `.env` is for Compose; `src/.env` is Laravel's container environment.
-Neither file should be committed or shared.
+Setup can create the root Compose `.env` from `.env.example` after confirmation
+and securely prompts for a database password if the example placeholder is
+still set. Use at least 12 letters, numbers, dots, underscores, or hyphens.
+Choose a unique `COMPOSE_PROJECT_NAME` and host ports if running multiple
+checkouts. The root `.env` is for Compose; `src/.env` is Laravel's container
+environment. Neither file should be committed or shared.
 
 ### Bash
 
 ```bash
-cp .env.example .env
-# Edit .env: set DB_PASSWORD and, if needed, a unique project name and ports.
 chmod +x scripts/*.sh docker/scripts/*.sh
 ./scripts/setup.sh
 ```
@@ -39,18 +39,19 @@ chmod +x scripts/*.sh docker/scripts/*.sh
 ### Windows PowerShell
 
 ```powershell
-Copy-Item .env.example .env
-# Edit .env: set DB_PASSWORD and, if needed, a unique project name and ports.
 .\scripts\setup.ps1
 ```
 
-Setup requires the committed Laravel source and both lockfiles under `src/`.
-The one-shot `setup` service installs Composer dependencies from
-`src/composer.lock` and npm dependencies from `src/package-lock.json`, builds
-frontend assets, waits for PostgreSQL, and applies local migrations. It does
-not scaffold the project, add packages, or modify dependency manifests during
-normal startup. Re-run the setup script after pulling lockfile changes; this
-refreshes dependency volumes without deleting PostgreSQL or Redis data.
+If `src/artisan` is missing, setup asks whether to scaffold the Laravel React
+starter kit with PostgreSQL, Horizon, and Reverb. Scaffolding runs in the setup
+container and requires internet access; existing files in `src/` are not
+overwritten. Review and commit the generated application and lockfiles so
+future checkouts use the same source. The one-shot `setup` service installs
+Composer and npm dependencies from those lockfiles, builds frontend assets,
+waits for PostgreSQL, and applies local migrations. Regular setup does not
+re-scaffold or alter dependency manifests. Re-run the setup script after
+pulling lockfile changes; this refreshes dependency volumes without deleting
+PostgreSQL or Redis data.
 
 Open http://localhost:8080.
 
@@ -160,8 +161,9 @@ copies and test restores before production use.
 
 ## Important operational rules
 
-- Commit `src/`, `src/composer.lock`, and `src/package-lock.json`. Do not
-  regenerate the starter kit as part of onboarding or deployment.
+- Commit the generated Laravel source in `src/` and its Composer/npm lockfiles.
+  Setup scaffolds only when `src/artisan` is missing; it does not regenerate an
+  existing application during onboarding or deployment.
 - npm is the only supported JavaScript package manager. The container metadata
   declares Node.js 22.24.x and npm 10.9.x; do not create a pnpm lockfile or use
   pnpm to install project dependencies.
