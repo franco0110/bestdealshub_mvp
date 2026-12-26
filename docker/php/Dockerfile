@@ -35,8 +35,9 @@ COPY --from=composer-source /usr/bin/composer /usr/local/bin/composer
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/99-app.ini
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/10-opcache.ini
 COPY docker/scripts/bootstrap.sh /opt/docker/bootstrap.sh
-RUN sed -i 's/\r$//' /opt/docker/bootstrap.sh \
-    && chmod +x /opt/docker/bootstrap.sh
+COPY docker/scripts/scaffold.sh /opt/docker/scaffold.sh
+RUN sed -i 's/\r$//' /opt/docker/bootstrap.sh /opt/docker/scaffold.sh \
+    && chmod +x /opt/docker/bootstrap.sh /opt/docker/scaffold.sh
 
 CMD ["php-fpm"]
 
